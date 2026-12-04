@@ -37,4 +37,4 @@ COPY --from=frontend-build /app/Frontend/dist ./public
 EXPOSE 8000
 USER node
 
-CMD ["node", "dist/index.js"]
+CMD ["node", "src/index.js"]
