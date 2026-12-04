@@ -1,0 +1,26 @@
+# Ignore Git and Docker files
+.git
+.gitignore
+Dockerfile
+.dockerignore
+
+# Ignore secrets and environment files
+.env
+.env.*
+*.pem
+*.key
+
+# Ignore local dependencies and build outputs
+node_modules/
+__pycache__/
+dist/
+build/
+
+# Ignore logs and OS/IDE files
+*.log
+.DS_Store
+.vscode/
+
+# Exception example: ignore all markdown files EXCEPT README.md
+*.md
+!README.md
