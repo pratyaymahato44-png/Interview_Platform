@@ -18,7 +18,7 @@ const syncUser = inngest.createFunction({
         const newUser = {
             clerkId: id,
             email: email_addresses[0]?.email_address,
-            name: `${first_name || ""} ${last_name || ""}`.trim(),
+            fullname: `${first_name || ""} ${last_name || ""}`.trim(),
             profileImage: image_url
         }
 
