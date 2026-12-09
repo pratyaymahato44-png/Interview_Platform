@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
-import HomePage from './pages/Homepage'
-import PloblemsPage from './pages/ProblemsPage'
-import DashboardPage from './pages/DashboardPage'
+import HomePage from './pages/Homepage.jsx'
+import PloblemsPage from './pages/ProblemsPage.jsx'
+import DashboardPage from './pages/DashboardPage.jsx'
 import { useUser } from '@clerk/react'
 
 
