@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router'
-import HomePage from './pages/Homepage.jsx'
+import HomePage from "./pages/HomePage.jsx"
 import PloblemsPage from './pages/ProblemsPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import { useUser } from '@clerk/react'
