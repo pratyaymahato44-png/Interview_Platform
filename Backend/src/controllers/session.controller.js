@@ -5,13 +5,13 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 
 
 
-const createSession = asyncHandler(async(req, res) => {
+const createSession = asyncHandler(async (req, res) => {
     try {
-        const {problem, difficulty} = req.body
+        const { problem, difficulty } = req.body
         const userId = req.user._id
         const clerkId = req.user.clerkId
 
-        if(!problem || !difficulty){
+        if (!problem || !difficulty) {
             throw new ApiError(400, "Ploblem and difficulty are required")
         }
 
@@ -27,7 +27,7 @@ const createSession = asyncHandler(async(req, res) => {
         await streamClient.video.call("default", callId).getOrCreate({
             data: {
                 created_by_id: clerkId,
-                custom: {problem, difficulty, sessionId: session._id.toString()}
+                custom: { problem, difficulty, sessionId: session._id.toString() }
             }
         })
 
@@ -39,58 +39,57 @@ const createSession = asyncHandler(async(req, res) => {
 
         await channel.create()
 
-        res.status(200).json({session})
+        res.status(200).json({ session })
     } catch (error) {
         console.log("Error in create session controller", error)
         throw error
     }
 })
 
-
-const getActiveSessions = asyncHandler(async(req, res) => {
+const getActiveSessions = asyncHandler(async (req, res) => {
     try {
-        const sessions = await Session.find({status: "active"})
-        .populate("host","fullname profileImage email clerkId")
-        .sort({createdAt: -1})
-        .limit(20)
-        
-        res.status(200).json({sessions})
+        const sessions = await Session.find({ status: "active" })
+            .populate("host", "fullname profileImage email clerkId")
+            .sort({ createdAt: -1 })
+            .limit(20)
+
+        res.status(200).json({ sessions })
     } catch (error) {
         console.log("Error in getActive session controller", error)
         throw error
     }
 })
 
-const getMyRecentSessions = asyncHandler(async(req, res) => {
+const getMyRecentSessions = asyncHandler(async (req, res) => {
     try {
         const userId = req.user._id
 
         const sessions = await Session.find({
             status: "completed",
-            $or: [{host: userId}, {participant: userId}]
-        }).sort({createdAt: -1})
-        .limit(20)
+            $or: [{ host: userId }, { participant: userId }]
+        }).sort({ createdAt: -1 })
+            .limit(20)
 
-        res.status(201).json({sessions})
+        res.status(201).json({ sessions })
     } catch (error) {
         console.log("Error in getMyRecentSession controller", error)
         throw error
     }
 })
 
-const getSessionById = asyncHandler(async(req, res) => {
+const getSessionById = asyncHandler(async (req, res) => {
     try {
-        const {id} = req.params
+        const { id } = req.params
 
         const session = await Session.findById(id)
-        .populate("host", "fullname email profileImage clerkId")
-        .populate("participant", "fullname email profileImage clerkId")
+            .populate("host", "fullname email profileImage clerkId")
+            .populate("participant", "fullname email profileImage clerkId")
 
-        if(!session){
+        if (!session) {
             throw new ApiError(404, "Session not found")
         }
 
-        res.status(200).json({session})
+        res.status(200).json({ session })
 
     } catch (error) {
         console.log("Error in getSessionById controller", error)
@@ -98,20 +97,28 @@ const getSessionById = asyncHandler(async(req, res) => {
     }
 })
 
-const joinSession = asyncHandler(async(req, res) => {
+const joinSession = asyncHandler(async (req, res) => {
     try {
-        const {id} = req.params
+        const { id } = req.params
 
         const userId = req.user._id
         const clerkId = req.user.clerkId
 
         const session = await Session.findById(id)
 
-        if(!session){
+        if (!session) {
             throw new ApiError(404, "Seesion not found")
         }
 
-        if(session.participant){
+        if (session.status !== "active") {
+            throw new ApiError(401, "Connot join a completed Session")
+        }
+
+        if (session.host.toString() === userId.toString()) {
+            throw new ApiError(401, "Host cannot join their own session as participant")
+        }
+
+        if (session.participant) {
             throw new ApiError(402, "Session is Full")
         }
 
@@ -121,43 +128,43 @@ const joinSession = asyncHandler(async(req, res) => {
         const channnel = chatClient.channel("messaging", session.callId)
         await channnel.addMembers(clerkId)
 
-        res.status(200).json({session})
+        res.status(200).json({ session })
     } catch (error) {
         console.log("Error in join Session controller", error);
-        throw error       
+        throw error
     }
 })
 
-const endSession = asyncHandler(async(req, res) => {
+const endSession = asyncHandler(async (req, res) => {
     try {
-      const {id} = req.params  
-      const userId = req.user._id
+        const { id } = req.params
+        const userId = req.user._id
 
-      const session = Session.findById(id)
+        const session = Session.findById(id)
 
-      if(!session){
-        throw new ApiError(404, "Session not Found")
-      }
+        if (!session) {
+            throw new ApiError(404, "Session not Found")
+        }
 
-      if(session.host.toString() !== userId.toString()){
-        throw new ApiError(403, "Only host can end the session")
-      }
+        if (session.host.toString() !== userId.toString()) {
+            throw new ApiError(403, "Only host can end the session")
+        }
 
-      if(session.status === "completed"){
-        throw new ApiError(400, "Session already completed")
-      }
+        if (session.status === "completed") {
+            throw new ApiError(400, "Session already completed")
+        }
 
-      session.status = "completed"
 
-      await session.save()
+        const call = streamClient.video.call("default", session.callId)
+        await call.delete({ hard: true })
 
-      const call = streamClient.video.call("default", session.callId)
-      await call.delete({hard: true})
+        const channel = chatClient.channel("messaging", session.callId)
+        await channel.delete()
 
-      const channel = chatClient.channel("messaging", session.callId)
-      await channel.delete()
+        session.status = "completed"
+        await session.save()
 
-      res.status(200).json({session , message: "Session ended Successfully"})
+        res.status(200).json({ session, message: "Session ended Successfully" })
     } catch (error) {
         console.log("Error in endSession controller", error);
         throw error

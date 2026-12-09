@@ -1,15 +1,19 @@
 import { useState } from 'react'
-import './App.css'
-import { SignInButton } from '@clerk/react'
+import { Route, Routes } from 'react-router'
+import HomePage from './pages/Homepage'
+import PloblemsPage from './pages/ProblemsPage'
+
 
 function App() {
   const [count, setCount] = useState(0)
 
   return (
-    <>
-      <h1>This is a Interview Platform app</h1>
-      <SignInButton mode='modal'/>
-    </>
+   <>
+     <Routes>
+      <Route path='/' element={<HomePage />} />
+      <Route path='/ploblems' element={<PloblemsPage />} />
+    </Routes>
+   </>
   )
 }
 
