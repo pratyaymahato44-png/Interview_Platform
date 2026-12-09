@@ -1,4 +1,5 @@
 import {StreamChat} from "stream-chat"
+import {StreamClient} from "@stream-io/node-sdk"
 
 const apiKey = process.env.STREAM_API_KEY
 const apiSecret = process.env.STREAM_API_SECRET
@@ -8,6 +9,7 @@ if(!apiKey || !apiSecret){
 }
 
 export const chatClient = new StreamChat(apiKey, apiSecret)
+export const  streamClient = new StreamClient(apiKey, apiSecret)
 
 export const upsertStreamUser = async(userData) => {
     try {

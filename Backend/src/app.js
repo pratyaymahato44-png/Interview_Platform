@@ -22,6 +22,9 @@ app.use("/api/inngest", serve({client: inngest, functions }))
 
 
 import chatRouter from "./routes/chat.route.js"
+import sessionRouter from "./routes/session.route.js"
+
 app.use("/api/chat", chatRouter)
+app.use("/api/sessions", sessionRouter)
 
 export { app }
