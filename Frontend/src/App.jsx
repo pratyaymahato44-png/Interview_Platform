@@ -1,16 +1,22 @@
 import { useState } from 'react'
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import HomePage from './pages/Homepage'
 import PloblemsPage from './pages/ProblemsPage'
+import DashboardPage from './pages/DashboardPage'
+import { useUser } from '@clerk/react'
 
 
 function App() {
-  const [count, setCount] = useState(0)
 
+  const { isSignedIn, isLoaded } = useUser()
+
+  if(!isLoaded) return null
   return (
    <>
      <Routes>
-      <Route path='/' element={<HomePage />} />
+      <Route path='/' element={!isSignedIn ? <HomePage /> : <Navigate to={"/dashboard"} />} />
+      <Route path='/dashboard' element={isSignedIn ? <DashboardPage /> : <Navigate to={"/"} />} />
+
       <Route path='/ploblems' element={<PloblemsPage />} />
     </Routes>
    </>
